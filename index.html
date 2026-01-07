@@ -1,46 +1,654 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InstaToolkit - Download Reels, Stories & Audio (Free)</title>
+    <title>Bio-Data Studio Ultimate | Enterprise Edition</title>
+    <meta name="description" content="The most advanced Bio-Data & Resume tool. Features: Digital Signature, Data Backup, Hindi Support, 200+ Customizations.">
+    
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Poppins:wght@300;400;600&family=Great+Vibes&family=Cinzel&family=Lato&family=Playfair+Display&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: 'Poppins', sans-serif; }
-        .gradient-text {
-            background: linear-gradient(to right, #C13584, #E1306C, #FD1D1D);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; overflow-x: hidden; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+
+        .input-group label { font-size: 0.75rem; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group input, .input-group textarea, .input-group select { 
+            width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem; margin-top: 0.25rem; font-size: 0.9rem; transition: all 0.2s;
         }
-        .insta-btn {
-            background: linear-gradient(45deg, #405DE6, #5851DB, #833AB4, #C13584, #E1306C, #FD1D1D);
-            transition: all 0.3s ease;
+        .input-group input:focus { border-color: #ef4444; outline: none; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1); }
+
+        /* Modal Styles */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(2px); }
+        .modal-box { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from {transform: translateY(20px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+        
+        /* Accordion */
+        details > summary { list-style: none; cursor: pointer; font-weight: bold; padding: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+        details[open] > summary { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        
+        /* A4 Page */
+        .a4-page {
+            width: 210mm; min-height: 297mm; padding: 15mm; margin: 0 auto;
+            background: white; box-shadow: 0 0 20px rgba(0,0,0,0.15); position: relative; overflow: hidden;
+            transition: all 0.3s ease; transform-origin: top center;
         }
-        .insta-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* Signature Canvas */
+        #sig-canvas { border: 1px dashed #ccc; background: #fafafa; cursor: crosshair; touch-action: none; }
+
+        /* --- CSS VARIABLES --- */
+        #preview-section {
+            font-family: var(--font-family, 'Noto Serif');
+            color: var(--text-color, #000000);
+            background-color: var(--bg-color, #ffffff);
+            line-height: var(--line-height, 1.6);
+            letter-spacing: var(--letter-spacing, 0px);
+        }
+        #preview-section h1, #preview-section h2, #preview-section h3 { color: var(--heading-color, #991b1b); text-align: var(--align, center); }
+        #preview-section .label-text { color: var(--label-color, #4b5563); }
+        
+        #prev_img {
+            border-width: var(--img-border-w, 0px);
+            border-style: var(--img-border-s, solid);
+            border-color: var(--img-border-c, #000);
+            border-radius: var(--img-radius, 0%);
+            box-shadow: 0 0 var(--img-shadow, 0px) rgba(0,0,0,0.5);
+        }
+
+        /* Designs */
+        .design-1 { border: 4px double var(--border-color, #b91c1c); } 
+        .design-2 { border: 8px solid var(--border-color, #b45309); border-radius: 15px; }
+        .design-3 { border: 2px solid var(--border-color, #064e3b); background-image: radial-gradient(#d1fae5 1px, transparent 1px); background-size: 20px 20px; }
+        .design-4 { border-left: 20px solid var(--border-color, #1e40af); border-right: 20px solid var(--border-color, #1e40af); }
+        .design-5 { border: 1px solid #000; outline: 3px solid var(--border-color, #000); outline-offset: 5px; }
+        .design-25 { background-image: repeating-linear-gradient(45deg, #f9fafb 25%, transparent 25%, transparent 50%, #f9fafb 50%, #f9fafb 75%, transparent 75%, transparent); background-size: 20px 20px; border: 3px solid var(--border-color, #333); }
+
+        @media (max-width: 768px) {
+            .a4-page { width: 100%; height: auto; padding: 10mm; }
+        }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "rxjs": "https://esm.sh/rxjs@^7.8.2?conditions=es2015",
-    "rxjs/operators": "https://esm.sh/rxjs@^7.8.2/operators?conditions=es2015",
-    "rxjs/ajax": "https://esm.sh/rxjs@^7.8.2/ajax?conditions=es2015",
-    "rxjs/webSocket": "https://esm.sh/rxjs@^7.8.2/webSocket?conditions=es2015",
-    "rxjs/testing": "https://esm.sh/rxjs@^7.8.2/testing?conditions=es2015",
-    "rxjs/fetch": "https://esm.sh/rxjs@^7.8.2/fetch?conditions=es2015",
-    "@angular/compiler": "https://esm.sh/@angular/compiler@^21.0.6?external=rxjs",
-    "@angular/platform-browser": "https://esm.sh/@angular/platform-browser@^21.0.6?external=rxjs",
-    "@angular/core": "https://esm.sh/@angular/core@^21.0.6?external=rxjs",
-    "@angular/common/http": "https://esm.sh/@angular/common@^21.0.6/http?external=rxjs",
-    "@angular/common": "https://esm.sh/@angular/common@^21.0.6?external=rxjs"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
 </head>
-<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
-    <app-root></app-root>
+<body>
+
+    <header class="bg-gradient-to-r from-red-600 to-red-800 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex flex-wrap justify-between items-center gap-2">
+            <h1 class="text-xl md:text-2xl font-bold"><i class="fa-solid fa-crown text-yellow-400"></i> Bio-Data Studio</h1>
+            
+            <div class="flex gap-2">
+                 <button onclick="fillDummyData()" class="text-xs bg-red-700 text-white px-3 py-1 rounded hover:bg-red-900 border border-red-500" title="Auto Fill"><i class="fa-solid fa-wand-magic-sparkles"></i> Demo</button>
+                 <button onclick="exportData()" class="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 border border-blue-400" title="Backup"><i class="fa-solid fa-download"></i> Save Data</button>
+                 <label class="text-xs bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 border border-green-400 cursor-pointer" title="Restore">
+                    <i class="fa-solid fa-upload"></i> Restore
+                    <input type="file" onchange="importData(this)" class="hidden" accept=".json">
+                 </label>
+                 <button onclick="toggleLang()" class="text-xs bg-yellow-500 text-black px-3 py-1 rounded font-bold hover:bg-yellow-400"><i class="fa-solid fa-language"></i> A/अ</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-8 mt-4">
+        
+        <div class="lg:col-span-4 bg-white p-4 rounded-lg shadow-md h-fit lg:sticky lg:top-24 max-h-[90vh] overflow-y-auto">
+            
+            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                <h2 class="text-lg font-bold text-gray-800">Studio Controls</h2>
+                <button onclick="resetAll()" class="text-xs text-red-500 underline">Reset All</button>
+            </div>
+
+            <form id="bioForm">
+                
+                <div class="mb-4">
+                    <label class="text-xs font-bold text-gray-500">FORMAT MODE</label>
+                    <div class="flex bg-gray-100 p-1 rounded">
+                        <label class="flex-1 text-center cursor-pointer">
+                            <input type="radio" name="mode" value="marriage" checked onchange="toggleMode()" class="hidden peer">
+                            <span class="block text-sm py-1 rounded peer-checked:bg-white peer-checked:shadow text-gray-600 peer-checked:text-red-600 font-bold transition">Marriage</span>
+                        </label>
+                        <label class="flex-1 text-center cursor-pointer">
+                            <input type="radio" name="mode" value="job" onchange="toggleMode()" class="hidden peer">
+                            <span class="block text-sm py-1 rounded peer-checked:bg-white peer-checked:shadow text-gray-600 peer-checked:text-blue-600 font-bold transition">Job/CV</span>
+                        </label>
+                    </div>
+                </div>
+
+                <details open>
+                    <summary><i class="fa-regular fa-pen-to-square"></i> <span class="lang-text" data-en="Enter Details" data-hi="विवरण भरें">Enter Details</span></summary>
+                    <div class="p-2 space-y-3">
+                        <div class="input-group"><label class="lang-text" data-en="Full Name" data-hi="पूरा नाम">Full Name</label><input type="text" id="in_name" oninput="updatePreview()"></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="input-group"><label class="lang-text" data-en="DOB" data-hi="जन्म तिथि">DOB</label><input type="date" id="in_dob" oninput="calculateAge()"></div>
+                            <div class="input-group"><label class="lang-text" data-en="Time" data-hi="समय">Time</label><input type="text" id="in_tob" oninput="updatePreview()"></div>
+                        </div>
+                        <div class="input-group" id="grp_status"><label class="lang-text" data-en="Status" data-hi="वैवाहिक स्थिति">Status</label><select id="in_status" onchange="updatePreview()"><option>Single</option><option>Divorced</option><option>Widowed</option></select></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="input-group" id="grp_height"><label class="lang-text" data-en="Height" data-hi="कद">Height</label><input type="text" id="in_height" oninput="updatePreview()"></div>
+                            <div class="input-group" id="grp_complexion"><label class="lang-text" data-en="Complexion" data-hi="रंग">Complexion</label><select id="in_complexion" onchange="updatePreview()"><option value="">Select</option><option>Fair</option><option>Wheatish</option><option>Dusky</option></select></div>
+                        </div>
+                        <div class="input-group"><label id="lbl_caste" class="lang-text" data-en="Caste/Religion" data-hi="जाति/धर्म">Caste</label><input type="text" id="in_caste" oninput="updatePreview()"></div>
+                        <div class="input-group"><label class="lang-text" data-en="Education" data-hi="शिक्षा">Education</label><input type="text" id="in_edu" oninput="updatePreview()"></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="input-group"><label id="lbl_job" class="lang-text" data-en="Job" data-hi="व्यवसाय">Job</label><input type="text" id="in_job" oninput="updatePreview()"></div>
+                            <div class="input-group"><label id="lbl_income" class="lang-text" data-en="Income" data-hi="आय">Income</label><input type="text" id="in_income" oninput="updatePreview()"></div>
+                        </div>
+                        <div class="input-group"><label id="lbl_hobbies" class="lang-text" data-en="Hobbies" data-hi="शौक">Hobbies</label><textarea id="in_hobbies" rows="1" oninput="updatePreview()"></textarea></div>
+                        
+                        <div id="family_section" class="border-t pt-2 mt-2">
+                            <p class="text-xs font-bold text-red-400 mb-1">FAMILY</p>
+                            <div class="input-group"><label class="lang-text" data-en="Father" data-hi="पिता">Father</label><input type="text" id="in_father" oninput="updatePreview()"></div>
+                            <div class="input-group"><label class="lang-text" data-en="Mother" data-hi="माता">Mother</label><input type="text" id="in_mother" oninput="updatePreview()"></div>
+                            <div class="input-group"><label class="lang-text" data-en="Siblings" data-hi="भाई-बहन">Siblings</label><input type="text" id="in_siblings" oninput="updatePreview()"></div>
+                        </div>
+
+                        <div class="border-t pt-2 mt-2">
+                            <p class="text-xs font-bold text-blue-400 mb-1">CONTACT</p>
+                            <div class="input-group"><label class="lang-text" data-en="Mobile" data-hi="मोबाइल">Mobile</label><input type="text" id="in_mobile" oninput="updatePreview()" onblur="validateMobile(this)"></div>
+                            <div class="input-group"><label class="lang-text" data-en="Email" data-hi="ईमेल">Email</label><input type="email" id="in_email" oninput="updatePreview()"></div>
+                            <div class="input-group"><label class="lang-text" data-en="Address" data-hi="पता">Address</label><textarea id="in_address" rows="2" oninput="updatePreview()"></textarea></div>
+                        </div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><i class="fa-regular fa-image"></i> Photo Studio</summary>
+                    <div class="p-2 space-y-3 bg-gray-50 rounded">
+                        <div class="input-group"><label>Upload</label><input type="file" id="photoInput" accept="image/*" onchange="previewImage(event)"></div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="rotateImg(-90)" class="text-xs bg-white border px-2 py-1 rounded shadow"><i class="fa-solid fa-rotate-left"></i></button>
+                            <button type="button" onclick="rotateImg(90)" class="text-xs bg-white border px-2 py-1 rounded shadow"><i class="fa-solid fa-rotate-right"></i></button>
+                            <input type="range" min="0.5" max="2" step="0.1" value="1" oninput="zoomImg(this.value)" class="flex-1" title="Zoom">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="input-group"><label>Shape</label><select onchange="setCss('--img-radius', this.value)"><option value="0%">Square</option><option value="50%">Circle</option><option value="15px">Rounded</option></select></div>
+                            <div class="input-group"><label>Border Width</label><input type="number" value="0" min="0" max="10" oninput="setCss('--img-border-w', this.value + 'px')"></div>
+                            <div class="input-group"><label>Border Color</label><input type="color" value="#000000" oninput="setCss('--img-border-c', this.value)" class="h-8 p-0 border-0 w-full"></div>
+                        </div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><i class="fa-solid fa-palette"></i> Colors & Fonts</summary>
+                    <div class="p-2 space-y-3 bg-gray-50 rounded">
+                        <div class="input-group"><label>Font Family</label>
+                            <select onchange="setCss('--font-family', this.value)">
+                                <option value="'Noto Serif', serif">Classic Serif</option>
+                                <option value="'Poppins', sans-serif">Modern Clean</option>
+                                <option value="'Cinzel', serif">Royal Cinematic</option>
+                                <option value="'Great Vibes', cursive">Cursive</option>
+                                <option value="'Tiro Devanagari Hindi', serif">Hindi Classic</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label>Alignment</label>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setCss('--align', 'left')" class="flex-1 bg-white border rounded text-xs py-1">Left</button>
+                                <button type="button" onclick="setCss('--align', 'center')" class="flex-1 bg-white border rounded text-xs py-1">Center</button>
+                                <button type="button" onclick="setCss('--align', 'right')" class="flex-1 bg-white border rounded text-xs py-1">Right</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="input-group"><label>Headings</label><input type="color" value="#991b1b" oninput="setCss('--heading-color', this.value)" class="h-8 p-0 border-0 w-full"></div>
+                            <div class="input-group"><label>Text</label><input type="color" value="#000000" oninput="setCss('--text-color', this.value)" class="h-8 p-0 border-0 w-full"></div>
+                            <div class="input-group"><label>Labels</label><input type="color" value="#4b5563" oninput="setCss('--label-color', this.value)" class="h-8 p-0 border-0 w-full"></div>
+                            <div class="input-group"><label>Theme</label><input type="color" value="#b91c1c" oninput="setCss('--border-color', this.value)" class="h-8 p-0 border-0 w-full"></div>
+                        </div>
+                         <div class="input-group flex items-center gap-2"><label>Spacing:</label><input type="range" min="1" max="2.5" step="0.1" value="1.6" oninput="setCss('--line-height', this.value)" class="flex-1"></div>
+                         <div class="input-group flex items-center gap-2"><label>Letters:</label><input type="range" min="0" max="5" step="0.5" value="0" oninput="setCss('--letter-spacing', this.value + 'px')" class="flex-1"></div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><i class="fa-solid fa-signature"></i> Digital Signature</summary>
+                    <div class="p-2 space-y-2 bg-gray-50 rounded">
+                        <canvas id="sig-canvas" width="300" height="100" class="w-full bg-white border rounded"></canvas>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="clearSig()" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">Clear</button>
+                            <button type="button" onclick="applySig()" class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded">Apply to Doc</button>
+                        </div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><i class="fa-solid fa-layer-group"></i> Design & Symbols</summary>
+                    <div class="p-2 space-y-3 bg-gray-50 rounded">
+                        <div class="input-group"><label>Top Symbol</label>
+                            <select id="in_symbol" onchange="updatePreview()">
+                                <option value="">None</option>
+                                <option value="﷽">786 / Bismillah</option>
+                                <option value="☬">Khanda (Sikh)</option>
+                                <option value="☸️">Dharma Wheel</option>
+                                <option value="🕉️">Om</option>
+                                <option value="✝️">Cross</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label>Template</label>
+                            <select onchange="changeDesign(this.value)">
+                                <option value="design-1">1. Default Red</option>
+                                <option value="design-2">2. Gold Card</option>
+                                <option value="design-3">3. Green Pattern</option>
+                                <option value="design-4">4. Blue Sidebars</option>
+                                <option value="design-5">5. B&W Minimal</option>
+                                <option value="design-25">25. Stripes</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="checkbox" id="toggle_qr" onchange="updatePreview()">
+                            <label for="toggle_qr" class="text-sm">Show QR Code</label>
+                        </div>
+                    </div>
+                </details>
+            
+                <div class="mt-6 flex flex-col gap-3">
+                    <button type="button" onclick="confirmDownload()" class="bg-gray-800 text-white font-bold py-3 px-4 rounded shadow hover:bg-black w-full transition transform hover:scale-105">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Download HD PDF
+                    </button>
+                    <button type="button" onclick="shareApp()" class="bg-green-600 text-white font-bold py-3 px-4 rounded shadow hover:bg-green-700 w-full">
+                        <i class="fa-brands fa-whatsapp"></i> Share App
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col items-center bg-gray-200 p-4 rounded-lg overflow-x-auto">
+            <h2 class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-widest">Live A4 Preview</h2>
+            
+            <div id="preview-section" class="a4-page design-1">
+                <div class="h-full relative p-6">
+                    <div class="text-center text-3xl mb-2 opacity-70" id="out_symbol"></div>
+
+                    <div class="text-center mb-8 relative">
+                        <div class="absolute top-0 right-0 hidden" id="qr_code_area"></div>
+                        
+                        <h1 class="text-3xl font-bold uppercase tracking-widest mb-4" id="main_title">|| Bio-Data ||</h1>
+                        
+                        <div class="flex justify-center">
+                            <img src="https://via.placeholder.com/150" id="prev_img" class="w-32 h-32 object-cover">
+                        </div>
+                    </div>
+
+                    <div class="text-sm md:text-base">
+                        <table class="w-full">
+                            <tbody id="sortable_body">
+                                <tr><td class="font-bold py-1 w-1/3 label-text">Name:</td><td class="py-1 font-bold text-lg" id="out_name">Your Name</td></tr>
+                                <tr id="row_status"><td class="font-bold py-1 label-text lang-text" data-en="Status:" data-hi="स्थिति:">Status:</td><td class="py-1" id="out_status">Single</td></tr>
+                                <tr><td class="font-bold py-1 label-text">DOB (Age):</td><td class="py-1"><span id="out_dob">-</span> <span id="out_age_display" class="text-xs opacity-70"></span></td></tr>
+                                <tr><td class="font-bold py-1 label-text">Time:</td><td class="py-1" id="out_tob">-</td></tr>
+                                <tr id="row_height"><td class="font-bold py-1 label-text lang-text" data-en="Height:" data-hi="कद:">Height:</td><td class="py-1" id="out_height">-</td></tr>
+                                <tr id="row_complexion"><td class="font-bold py-1 label-text lang-text" data-en="Complexion:" data-hi="रंग:">Complexion:</td><td class="py-1" id="out_complexion">-</td></tr>
+                                <tr id="row_caste"><td class="font-bold py-1 label-text" id="lbl_out_caste">Caste:</td><td class="py-1" id="out_caste">-</td></tr>
+                                <tr><td class="font-bold py-1 label-text lang-text" data-en="Education:" data-hi="शिक्षा:">Education:</td><td class="py-1" id="out_edu">-</td></tr>
+                                <tr><td class="font-bold py-1 label-text" id="lbl_out_job">Occupation:</td><td class="py-1" id="out_job">-</td></tr>
+                                <tr><td class="font-bold py-1 label-text" id="lbl_out_income">Income:</td><td class="py-1" id="out_income">-</td></tr>
+                            </tbody>
+                        </table>
+
+                        <div id="hobbies-section" class="mt-2 hidden">
+                            <table class="w-full">
+                                <tr><td class="font-bold py-1 w-1/3 label-text" id="lbl_out_hobbies">Hobbies:</td><td class="py-1 italic" id="out_hobbies"></td></tr>
+                            </table>
+                        </div>
+
+                        <div id="out_family_section">
+                            <div class="flex justify-between items-center mt-4">
+                                <hr class="border-gray-300 opacity-50 w-full">
+                                <button onclick="moveSection('up')" class="ml-2 text-xs text-gray-300 hover:text-red-500 no-print" title="Move Section"><i class="fa-solid fa-arrows-up-down"></i></button>
+                            </div>
+                            <h3 class="text-lg font-bold mb-2 uppercase mt-2 lang-text" data-en="Family Details" data-hi="परिवार का विवरण">Family Details</h3>
+                            <table class="w-full">
+                                <tbody>
+                                    <tr><td class="font-bold py-1 w-1/3 label-text lang-text" data-en="Father:" data-hi="पिता:">Father:</td><td class="py-1" id="out_father">-</td></tr>
+                                    <tr><td class="font-bold py-1 label-text lang-text" data-en="Mother:" data-hi="माता:">Mother:</td><td class="py-1" id="out_mother">-</td></tr>
+                                    <tr><td class="font-bold py-1 label-text lang-text" data-en="Siblings:" data-hi="भाई-बहन:">Siblings:</td><td class="py-1" id="out_siblings">-</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="contact_section_out">
+                            <hr class="my-4 border-gray-300 opacity-50">
+                            <h3 class="text-lg font-bold mb-2 uppercase lang-text" data-en="Contact Info" data-hi="संपर्क जानकारी">Contact Info</h3>
+                            <table class="w-full">
+                                <tbody>
+                                    <tr><td class="font-bold py-1 w-1/3 label-text lang-text" data-en="Mobile:" data-hi="मोबाइल:">Mobile:</td><td class="py-1 font-bold" id="out_mobile">-</td></tr>
+                                    <tr><td class="font-bold py-1 w-1/3 label-text lang-text" data-en="Email:" data-hi="ईमेल:">Email:</td><td class="py-1" id="out_email">-</td></tr>
+                                    <tr><td class="font-bold py-1 label-text lang-text" data-en="Address:" data-hi="पता:">Address:</td><td class="py-1" id="out_address">-</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="out_signature" class="mt-8 text-right hidden">
+                            <img id="sig-image" class="h-12 inline-block" src="">
+                            <p class="text-xs border-t inline-block pt-1 border-gray-400">Signature</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 text-gray-400 mt-12 py-10 border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-white font-bold text-xl mb-4">Bio-Data Studio Pro</h3>
+                    <p class="text-sm mb-4">India's most advanced, free, and privacy-focused tool for creating beautiful Matrimonial Bio-data and Professional Resumes.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><button onclick="openModal('guideModal')" class="hover:text-white transition">Features Guide</button></li>
+                        <li><button onclick="openModal('aboutModal')" class="hover:text-white transition">About Us</button></li>
+                        <li><button onclick="openModal('privacyModal')" class="hover:text-white transition">Privacy Policy</button></li>
+                        <li><button onclick="openModal('termsModal')" class="hover:text-white transition">Terms of Service</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Support</h4>
+                    <p class="text-sm mb-2">Have questions? Email us directly.</p>
+                    <a href="mailto:Best247team@Gmail.com" class="text-red-400 hover:text-red-300 font-bold block mb-2">Best247team@Gmail.com</a>
+                    <p class="text-xs text-gray-500">We usually reply within 24 hours.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Safe & Secure</h4>
+                    <p class="text-xs mb-2"><i class="fa-solid fa-lock text-green-500"></i> SSL Encrypted</p>
+                    <p class="text-xs mb-2"><i class="fa-solid fa-shield-halved text-green-500"></i> No Server Storage</p>
+                    <p class="text-xs"><i class="fa-solid fa-check text-green-500"></i> Client-Side Processing</p>
+                </div>
+            </div>
+            <div class="text-center pt-8 border-t border-gray-800 text-sm">
+                <p>&copy; 2026 Bio-Data Pro. All Rights Reserved. Developed by <span class="text-white font-bold">Best247team</span>.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="privacyModal" class="modal-overlay" onclick="closeModal(event, 'privacyModal')">
+        <div class="modal-box">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Privacy Policy</h2>
+            <div class="text-sm text-gray-600 space-y-3 leading-relaxed">
+                <p><strong>Effective Date:</strong> January 2026</p>
+                <p>At <strong>Bio-Data Studio Pro</strong>, we prioritize your privacy above all else. Unlike other services, we operate on a "Client-Side Processing" model.</p>
+                <h3 class="font-bold text-black mt-2">1. No Data Collection</h3>
+                <p>We do not collect, store, or transmit any data you enter in this form. All names, dates, phone numbers, and photos are processed strictly within your device's browser memory.</p>
+                <h3 class="font-bold text-black mt-2">2. Local Storage</h3>
+                <p>We use your browser's "Local Storage" feature to save your progress automatically. This ensures that if you accidentally close the tab, your data remains safe on your device. You can clear this anytime by clicking "Reset All".</p>
+                <h3 class="font-bold text-black mt-2">3. Image Privacy</h3>
+                <p>Images uploaded are converted to a preview format locally. They are never uploaded to any cloud server.</p>
+                <p class="mt-4 border-t pt-2">For any privacy concerns, contact: <span class="text-blue-600">Best247team@Gmail.com</span></p>
+            </div>
+            <button onclick="document.getElementById('privacyModal').style.display='none'" class="mt-6 w-full bg-red-600 text-white py-2 rounded">Close</button>
+        </div>
+    </div>
+    
+    <div id="aboutModal" class="modal-overlay" onclick="closeModal(event, 'aboutModal')">
+        <div class="modal-box">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">About Us</h2>
+            <div class="text-sm text-gray-600 space-y-3">
+                <p>Welcome to <strong>Bio-Data Studio Pro</strong>, a project developed by the <strong>Best247team</strong>.</p>
+                <p>We noticed a common problem: creating a professional matrimonial bio-data or a quick resume usually involves either complex software (like MS Word) or expensive paid services. Most free tools are full of ads or steal user data.</p>
+                <p><strong>Our Mission:</strong> To provide high-quality, professional, and free digital tools to the community. We believe in "Problem Solving" through technology.</p>
+            </div>
+            <button onclick="document.getElementById('aboutModal').style.display='none'" class="mt-6 w-full bg-gray-800 text-white py-2 rounded">Close</button>
+        </div>
+    </div>
+
+    <div id="guideModal" class="modal-overlay" onclick="closeModal(event, 'guideModal')">
+        <div class="modal-box">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Features Guide</h2>
+            <div class="text-sm text-gray-600 space-y-2">
+                <p class="bg-yellow-100 p-2 rounded border border-yellow-200"><strong>New! Pro Tools:</strong> Use the buttons at the top right to Translate (Hindi), Backup Data, or Fill Dummy Info.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-2">
+                    <li><strong>Signature:</strong> Draw your signature in the "Digital Signature" section and click "Apply".</li>
+                    <li><strong>Reorder:</strong> Click the small arrow icon in the preview to swap Family and Contact sections.</li>
+                    <li><strong>Backup:</strong> Click "Save Data" to download your info. Use "Restore" to load it back later.</li>
+                </ul>
+            </div>
+            <button onclick="document.getElementById('guideModal').style.display='none'" class="mt-6 w-full bg-blue-600 text-white py-2 rounded">Got it!</button>
+        </div>
+    </div>
+
+    <div id="termsModal" class="modal-overlay" onclick="closeModal(event, 'termsModal')">
+        <div class="modal-box">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Terms of Service</h2>
+            <p class="text-sm text-gray-600 mb-4">By using this tool, you agree that:</p>
+            <ul class="list-disc pl-5 text-sm text-gray-600 space-y-2">
+                <li>This tool is free for personal and commercial use.</li>
+                <li>We are not responsible for any inaccuracies in the generated PDF.</li>
+                <li>You are responsible for the data you enter.</li>
+            </ul>
+            <button onclick="document.getElementById('termsModal').style.display='none'" class="mt-6 w-full bg-gray-800 text-white py-2 rounded">Accept & Close</button>
+        </div>
+    </div>
+
+    <script>
+        let currentRotation = 0;
+        let currentZoom = 1;
+        let isHindi = false;
+
+        window.onload = function() { loadData(); toggleMode(); initSig(); };
+
+        // 1. Language Toggle (Pro Feature)
+        function toggleLang() {
+            isHindi = !isHindi;
+            const elements = document.querySelectorAll('.lang-text');
+            elements.forEach(el => {
+                el.innerText = isHindi ? el.getAttribute('data-hi') : el.getAttribute('data-en');
+            });
+            // Update Labels
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            toggleMode(); // Refresh labels based on mode + lang
+        }
+
+        // 2. Dummy Data (UPDATED: Mobile Number Masked)
+        function fillDummyData() {
+            document.getElementById('in_name').value = "Rahul Kumar";
+            document.getElementById('in_dob').value = "1998-05-15";
+            document.getElementById('in_tob').value = "10:30 AM";
+            document.getElementById('in_height').value = "5'10\"";
+            document.getElementById('in_caste').value = "Hindu - Brahmin";
+            document.getElementById('in_edu').value = "B.Tech (Computer Science)";
+            document.getElementById('in_job').value = "Software Engineer";
+            document.getElementById('in_income').value = "12 LPA";
+            document.getElementById('in_hobbies').value = "Coding, Cricket, Music";
+            document.getElementById('in_father').value = "Mr. Suresh Kumar (Business)";
+            document.getElementById('in_mother').value = "Mrs. Anita Devi (Homemaker)";
+            document.getElementById('in_siblings').value = "1 Brother, 1 Sister";
+            
+            // --- CHANGE MADE HERE (Last 5 digits hidden) ---
+            document.getElementById('in_mobile').value = "98765*****";
+            
+            document.getElementById('in_email').value = "rahul@example.com";
+            document.getElementById('in_address').value = "123, Green Park, New Delhi";
+            updatePreview();
+            calculateAge();
+        }
+
+        // 3. Export/Import Data (Pro Feature)
+        function exportData() {
+            const data = JSON.stringify(localStorage);
+            const blob = new Blob([data], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "BioData_Backup.json";
+            a.click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = JSON.parse(e.target.result);
+                Object.keys(data).forEach(k => localStorage.setItem(k, data[k]));
+                location.reload();
+            };
+            reader.readAsText(file);
+        }
+
+        // 4. Section Reordering (Pro Feature)
+        function moveSection() {
+            const family = document.getElementById('out_family_section');
+            const parent = family.parentNode;
+            if(family.nextElementSibling?.id === 'contact_section_out') {
+                parent.insertBefore(document.getElementById('contact_section_out'), family);
+            } else {
+                parent.insertBefore(family, document.getElementById('contact_section_out'));
+            }
+        }
+
+        // 5. Signature Logic (Pro Feature)
+        let canvas, ctx, drawing = false;
+        function initSig() {
+            canvas = document.getElementById('sig-canvas');
+            ctx = canvas.getContext('2d');
+            ctx.lineWidth = 2;
+            
+            // Mouse
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('mousemove', draw);
+            // Touch
+            canvas.addEventListener('touchstart', (e)=>{e.preventDefault(); startDraw(e.touches[0]);});
+            canvas.addEventListener('touchend', endDraw);
+            canvas.addEventListener('touchmove', (e)=>{e.preventDefault(); draw(e.touches[0]);});
+        }
+        function startDraw(e) { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX || getOffset(e).x, e.offsetY || getOffset(e).y); }
+        function endDraw() { drawing = false; }
+        function draw(e) { if(!drawing) return; ctx.lineTo(e.offsetX || getOffset(e).x, e.offsetY || getOffset(e).y); ctx.stroke(); }
+        function getOffset(e) { const rect = canvas.getBoundingClientRect(); return {x: e.clientX - rect.left, y: e.clientY - rect.top}; }
+        function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); document.getElementById('out_signature').classList.add('hidden'); }
+        function applySig() { 
+            document.getElementById('sig-image').src = canvas.toDataURL(); 
+            document.getElementById('out_signature').classList.remove('hidden'); 
+        }
+
+        // --- Standard Logic ---
+        function setCss(variable, value) { document.documentElement.style.setProperty(variable, value); }
+        
+        function updatePreview() {
+            const fields = ['name', 'status', 'dob', 'tob', 'height', 'complexion', 'caste', 'edu', 'job', 'income', 'hobbies', 'father', 'mother', 'siblings', 'mobile', 'email', 'address'];
+            fields.forEach(field => {
+                const el = document.getElementById('in_' + field);
+                if(el) {
+                    const val = el.value;
+                    const out = document.getElementById('out_' + field);
+                    if(out) out.innerText = val ? val : '-';
+                    localStorage.setItem('bio_' + field, val);
+                }
+            });
+            document.getElementById('out_symbol').innerText = document.getElementById('in_symbol').value;
+            
+            const hobbiesVal = document.getElementById('in_hobbies').value;
+            const hobbySection = document.getElementById('hobbies-section');
+            if(hobbiesVal.trim() === "") hobbySection.classList.add('hidden'); else hobbySection.classList.remove('hidden');
+
+            const qrArea = document.getElementById('qr_code_area');
+            const mobile = document.getElementById('in_mobile').value;
+            qrArea.innerHTML = "";
+            if(document.getElementById('toggle_qr').checked && mobile) {
+                qrArea.classList.remove('hidden');
+                new QRCode(qrArea, { text: "tel:" + mobile, width: 60, height: 60 });
+            } else {
+                qrArea.classList.add('hidden');
+            }
+        }
+
+        function toggleMode() {
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const isJob = mode === 'job';
+            
+            document.getElementById('family_section').style.display = isJob ? 'none' : 'block';
+            document.getElementById('out_family_section').style.display = isJob ? 'none' : 'block';
+            document.getElementById('grp_status').style.display = isJob ? 'none' : 'block';
+            document.getElementById('grp_height').style.display = isJob ? 'none' : 'block';
+            document.getElementById('grp_complexion').style.display = isJob ? 'none' : 'block';
+            document.getElementById('row_status').style.display = isJob ? 'none' : 'table-row';
+            document.getElementById('row_height').style.display = isJob ? 'none' : 'table-row';
+            document.getElementById('row_complexion').style.display = isJob ? 'none' : 'table-row';
+            
+            // Text Logic based on Lang + Mode
+            document.getElementById('lbl_job').innerText = isHindi ? (isJob ? 'वर्तमान पद' : 'व्यवसाय') : (isJob ? 'Current Role' : 'Job/Occupation');
+            document.getElementById('lbl_income').innerText = isHindi ? (isJob ? 'वेतन' : 'आय') : (isJob ? 'Exp. Salary' : 'Income');
+            document.getElementById('lbl_out_job').innerText = isHindi ? (isJob ? 'पद:' : 'व्यवसाय:') : (isJob ? 'Role:' : 'Occupation:');
+            document.getElementById('lbl_out_income').innerText = isHindi ? (isJob ? 'वेतन:' : 'आय:') : (isJob ? 'Salary:' : 'Income:');
+            document.getElementById('main_title').innerText = isJob ? '|| Resume / CV ||' : '|| Bio-Data ||';
+        }
+
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() { document.getElementById('prev_img').src = reader.result; }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+        function rotateImg(deg) { currentRotation += deg; applyImgTransform(); }
+        function zoomImg(val) { currentZoom = val; applyImgTransform(); }
+        function applyImgTransform() { document.getElementById('prev_img').style.transform = `rotate(${currentRotation}deg) scale(${currentZoom})`; }
+
+        function confirmDownload() {
+            if(confirm("Download PDF?")) {
+                const element = document.getElementById('preview-section');
+                const name = document.getElementById('in_name').value || 'BioData';
+                // Hide No-Print elements
+                const noprint = document.querySelectorAll('.no-print');
+                noprint.forEach(el => el.style.display = 'none');
+                
+                const opt = {
+                    margin: 0,
+                    filename: name + '_BioData.pdf',
+                    image: { type: 'jpeg', quality: 1 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(element).save().then(() => {
+                    noprint.forEach(el => el.style.display = 'inline'); // Restore
+                });
+            }
+        }
+
+        function validateMobile(input) {
+            if (input.value && !/^[0-9]{10}$/.test(input.value)) { input.style.borderColor = 'red'; alert("Invalid Mobile"); } else { input.style.borderColor = '#d1d5db'; }
+        }
+
+        function calculateAge() {
+            const dob = document.getElementById('in_dob').value;
+            updatePreview();
+            if(dob) {
+                const today = new Date();
+                const birthDate = new Date(dob);
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const m = today.getMonth() - birthDate.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) { age--; }
+                document.getElementById('out_age_display').innerText = "(" + age + " Yrs)";
+            }
+        }
+
+        function changeDesign(val) {
+            const page = document.getElementById('preview-section');
+            page.className = page.className.replace(/design-\d+/g, '');
+            page.classList.add(val);
+        }
+
+        function shareApp() { window.open("https://wa.me/?text=" + encodeURIComponent("Create free Bio-Data: " + window.location.href), '_blank'); }
+
+        function loadData() {
+            const fields = ['name', 'status', 'dob', 'height', 'complexion', 'caste', 'edu', 'job', 'income', 'hobbies', 'father', 'mother', 'siblings', 'mobile', 'email', 'address'];
+            fields.forEach(f => {
+                const v = localStorage.getItem('bio_' + f);
+                if(v) document.getElementById('in_' + f).value = v;
+            });
+            updatePreview();
+        }
+
+        function resetAll() { if(confirm("Clear all data?")) { localStorage.clear(); location.reload(); } }
+        
+        // Modals
+        function openModal(id) { document.getElementById(id).style.display = "flex"; }
+        function closeModal(event, id) { if(event.target.id === id) document.getElementById(id).style.display = "none"; }
+    </script>
 </body>
 </html>
